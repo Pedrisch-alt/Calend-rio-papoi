@@ -76,9 +76,8 @@ nav button:not(.on) .i img{filter:grayscale(.6)}
 #v-reg.on{display:flex;justify-content:space-evenly}
 #v-cal{padding-top:38px}
 .who{display:inline-block;margin-left:6px;padding:1px 8px;border-radius:10px;font-size:11px;font-weight:700;color:#fff;background:var(--p);vertical-align:1px}
-.who.o{background:#7B61FF}
-.en.o .row{border-left:3px solid #7B61FF;padding-left:8px}
-.en.m .row{border-left:3px solid var(--p);padding-left:8px}
+.who img{width:14px;height:14px;border-radius:50%;object-fit:cover;vertical-align:-3px;margin-right:4px}
+.en.au .row{border-left:3px solid var(--ac);padding-left:8px}
 </style>
 </head>
 <body>
@@ -245,7 +244,7 @@ function renderSheet(){
     const wrap=mk('div','en');
     const row=mk('div','row');
     const a=mk('span','t',p.e+' '+p.l);
-    const au=window.authorOf&&window.authorOf(e);if(au){const w=mk('span','who'+(au.mine?'':' o'),au.name);a.appendChild(w);wrap.classList.add(au.mine?'m':'o')}
+    const au=window.authorOf&&window.authorOf(e);if(au){const w=mk('span','who',au.name);w.style.background=au.color;if(au.avatar){const im=document.createElement('img');im.src=au.avatar;im.alt='';w.prepend(im)}a.appendChild(w);wrap.classList.add('au');wrap.style.setProperty('--ac',au.color)}
     const s=summary(e);if(s)a.appendChild(mk('small',null,s));
     const tm=mk('span','tm',pad(t.getHours())+':'+pad(t.getMinutes()));
     const x=mk('button','x','✕');x.setAttribute('aria-label','Remover');

@@ -5,13 +5,15 @@ if(!window.PAPOI_CLOUD||!window.supabase)return;
 const SB_URL='https://vugpxwgjmkgydaqnmbsh.supabase.co';
 const SB_KEY='sb_publishable_e0ZrATsxRIZkI064igyBNQ_OqijnkAc';
 const sb=window.supabase.createClient(SB_URL,SB_KEY,{auth:{persistSession:true,autoRefreshToken:true,storage:window.localStorage}});
-let me=null,names={},comments={},channel=null;
+let me=null,names={},avatars={},colors={},comments={},channel=null;
+const BLUE='#2F80ED',PURPLE='#7B61FF';
+const colorOf=id=>colors[id]||(/rafael/i.test(names[id]||'')?BLUE:PURPLE);
 const q=s=>document.querySelector(s);
 const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
 const toEntry=r=>({id:r.id,day:r.day,time:Number(r.time),period:r.period,dur:r.dur||0,rating:r.rating||0,moods:r.moods||[],note:r.note||'',by:r.created_by});
 const toRow=e=>({id:e.id,day:e.day,time:e.time,period:e.period,dur:e.dur||null,rating:e.rating||null,moods:e.moods||[],note:e.note||null});
 const nameOf=id=>names[id]||'—';
-window.authorOf=e=>e.by?{name:names[e.by]||'—',mine:!!me&&e.by===me.id}:null;
+window.authorOf=e=>e.by?{name:names[e.by]||'—',mine:!!me&&e.by===me.id,color:colorOf(e.by),avatar:avatars[e.by]||null}:null;
 function status(t){const s=$('st');if(s)s.textContent=t}
 function toast(m){let t=document.getElementById('cl-toast');if(!t){t=el('div');t.id='cl-toast';t.style.cssText='position:fixed;left:10px;right:10px;bottom:80px;z-index:99;background:#b3261e;color:#fff;border-radius:12px;padding:10px 14px;font-size:13px;word-break:break-word';document.body.appendChild(t)}t.textContent=m;t.style.display='';clearTimeout(t._h);t._h=setTimeout(()=>t.style.display='none',9000)}
 
@@ -37,6 +39,48 @@ function askName(def){
     d.querySelector('form').onsubmit=e=>{e.preventDefault();const v=d.querySelector('#nm').value.trim()||def;d.remove();res(v)};
   });
 }
+
+
+/* ---- perfil: foto e apelido ---- */
+const pb=el('button');pb.id='pbtn';pb.setAttribute('aria-label','Perfil');
+pb.style.cssText='position:fixed;top:calc(env(safe-area-inset-top) + 8px);left:12px;z-index:4;width:40px;height:40px;border-radius:50%;border:1px solid var(--soft);background:var(--card);font-size:20px;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.1);padding:0;overflow:hidden;display:none';
+document.body.appendChild(pb);
+const stEl=$('st');if(stEl)stEl.style.left='58px';
+function refreshProfileBtn(){
+  if(!me)return;
+  pb.innerHTML='';
+  if(avatars[me.id]){const i=document.createElement('img');i.src=avatars[me.id];i.style.cssText='width:100%;height:100%;object-fit:cover';pb.appendChild(i)}
+  else pb.textContent=(names[me.id]||'?').trim().charAt(0).toUpperCase()||'👤';
+  pb.style.borderColor=colorOf(me.id);pb.style.borderWidth='2px';
+}
+function shrink(file){
+  return new Promise((res,rej)=>{
+    const img=new Image(),u=URL.createObjectURL(file);
+    img.onload=()=>{const S=128,c=document.createElement('canvas');c.width=c.height=S;const x=c.getContext('2d');
+      const m=Math.min(img.width,img.height),sx=(img.width-m)/2,sy=(img.height-m)/2;x.drawImage(img,sx,sy,m,m,0,0,S,S);
+      URL.revokeObjectURL(u);res(c.toDataURL('image/jpeg',0.8))};
+    img.onerror=rej;img.src=u;
+  });
+}
+pb.onclick=()=>{
+  let pic=avatars[me.id]||null;
+  const d=el('div');d.style.cssText='position:fixed;inset:0;z-index:70;background:rgba(0,0,0,.45);display:flex;align-items:flex-end';
+  d.innerHTML='<div style="background:var(--card,#fff);width:100%;border-radius:24px 24px 0 0;padding:22px 22px calc(26px + env(safe-area-inset-bottom));text-align:center"><h3 style="margin:0 0 14px">Meu perfil</h3><div id="pf-av" style="width:96px;height:96px;border-radius:50%;margin:0 auto 10px;background:var(--soft);display:flex;align-items:center;justify-content:center;font-size:40px;overflow:hidden"></div><button id="pf-pick" class="chip" style="margin-bottom:14px">📷 Trocar foto</button><input id="pf-file" type="file" accept="image/*" style="display:none"><input id="pf-nm" maxlength="20" placeholder="Apelido" style="width:100%;padding:13px;border:1px solid var(--soft);border-radius:12px;font:inherit;margin-bottom:12px;background:var(--inp,#fff);color:var(--text)"><button id="pf-ok" style="width:100%;border:0;border-radius:14px;background:var(--p);color:#fff;padding:14px;font:800 16px inherit;cursor:pointer">Salvar</button><button id="pf-x" style="margin-top:8px;border:0;background:none;color:var(--muted);font:inherit;cursor:pointer">Cancelar</button></div>';
+  document.body.appendChild(d);
+  const av=d.querySelector('#pf-av'),show=()=>{av.innerHTML='';if(pic){const i=document.createElement('img');i.src=pic;i.style.cssText='width:100%;height:100%;object-fit:cover';av.appendChild(i)}else av.textContent='👤'};
+  show();d.querySelector('#pf-nm').value=names[me.id]||'';
+  d.querySelector('#pf-pick').onclick=()=>d.querySelector('#pf-file').click();
+  d.querySelector('#pf-file').onchange=async e=>{const f=e.target.files[0];if(f){try{pic=await shrink(f);show()}catch(_){toast('Não consegui ler a imagem')}}};
+  d.querySelector('#pf-x').onclick=()=>d.remove();
+  d.querySelector('#pf-ok').onclick=async()=>{
+    const nm=d.querySelector('#pf-nm').value.trim()||names[me.id]||'Eu';
+    const row={id:me.id,name:nm,avatar:pic};
+    let r=await sb.from('profiles').upsert(row);
+    if(r.error&&/avatar/.test(r.error.message)){toast('Falta ativar fotos no Supabase (rode o SQL perfil.sql). O apelido foi salvo.');r=await sb.from('profiles').upsert({id:me.id,name:nm})}
+    else if(r.error)toast('Erro ao salvar perfil: '+r.error.message);
+    d.remove();loadAll();
+  };
+};
 
 /* ---- notificações ---- */
 async function saveToken(){
@@ -71,12 +115,12 @@ async function loadAll(){
     sb.from('profiles').select('*')]);
   if(p.error){toast('Erro ao carregar: '+p.error.message);return}
   entries=p.data.map(toEntry);
-  names={};(pr.data||[]).forEach(x=>names[x.id]=x.name);
+  names={};avatars={};colors={};(pr.data||[]).forEach(x=>{names[x.id]=x.name;if(x.avatar)avatars[x.id]=x.avatar;if(x.color)colors[x.id]=x.color});refreshProfileBtn();
   comments={};(c.data||[]).forEach(x=>(comments[x.papoi_id]=comments[x.papoi_id]||[]).push(x));
   render();
 }
 async function start(session){
-  me=session.user;ov.style.display='none';out.style.display='';if(callBtn)callBtn.style.display='';
+  me=session.user;ov.style.display='none';out.style.display='';if(callBtn)callBtn.style.display='';pb.style.display='';
   const NK='papoi:name:'+me.id;
   const pr=await sb.from('profiles').select('name').eq('id',me.id).maybeSingle();
   if(pr.error)toast('Erro ao ler perfil: '+pr.error.message);
@@ -101,7 +145,7 @@ async function start(session){
   channel=sb.channel('papoi').on('postgres_changes',{event:'*',schema:'public'},()=>loadAll()).subscribe();
 }
 function stop(){
-  me=null;entries=[];render();out.style.display='none';if(callBtn)callBtn.style.display='none';ov.style.display='flex';
+  me=null;entries=[];render();out.style.display='none';if(callBtn)callBtn.style.display='none';pb.style.display='none';ov.style.display='flex';
   if(channel){sb.removeChannel(channel);channel=null}
 }
 sb.auth.onAuthStateChange((ev,session)=>{if(session)start(session);else stop()});
