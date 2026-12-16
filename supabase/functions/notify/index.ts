@@ -38,20 +38,22 @@ Deno.serve(async (req) => {
   if (req.method === 'OPTIONS') return new Response('ok', { headers: cors });
   try {
     const url = Deno.env.get('SUPABASE_URL')!;
-    const admin = createClient(url, Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!);
     const auth = req.headers.get('Authorization') ?? '';
-    const { data: u } = await admin.auth.getUser(auth.replace('Bearer ', ''));
-    if (!u?.user) return new Response(JSON.stringify({ error: 'não autenticado' }), { status: 401, headers: cors });
+    // cliente com a identidade de quem chamou (não depende da chave de serviço)
+    const db = createClient(url, Deno.env.get('SUPABASE_ANON_KEY')!, { global: { headers: { Authorization: auth } } });
+    const { data: u, error: ue } = await db.auth.getUser(auth.replace('Bearer ', ''));
+    if (!u?.user) return new Response(JSON.stringify({ error: 'não autenticado: ' + (ue?.message ?? '') }), { status: 200, headers: { ...cors, 'Content-Type': 'application/json' } });
     const me = u.user.id;
     const { kind } = await req.json();
 
-    const { data: prof } = await admin.from('profiles').select('name').eq('id', me).maybeSingle();
+    const { data: prof } = await db.from('profiles').select('name').eq('id', me).maybeSingle();
     const nome = prof?.name ?? 'Seu amor';
     const msg = kind === 'call'
       ? { title: `${nome} te chamou! 💞`, body: 'Bora pro papoi? 😏' }
       : { title: 'Papoi registrado! 💞', body: `${nome} registrou um papoi.` };
 
-    const { data: toks } = await admin.from('push_tokens').select('token').neq('user_id', me);
+    const { data: toks, error: te } = await db.from('push_tokens').select('token').neq('user_id', me);
+    if (te) return new Response(JSON.stringify({ sent: 0, errors: ['erro ao ler celulares: ' + te.message] }), { headers: { ...cors, 'Content-Type': 'application/json' } });
     if (!toks?.length) return new Response(JSON.stringify({ sent: 0, errors: ['o outro usuário ainda não registrou o celular'] }), { headers: { ...cors, 'Content-Type': 'application/json' } });
 
     const sa = JSON.parse(Deno.env.get('FIREBASE_SERVICE_ACCOUNT')!);
@@ -67,7 +69,6 @@ Deno.serve(async (req) => {
       if (r.ok) sent++;
       else {
         errors.push(`FCM ${r.status}: ${(await r.text()).slice(0, 300)}`);
-        if (r.status === 404) await admin.from('push_tokens').delete().eq('token', token);
       }
     }
     return new Response(JSON.stringify({ sent, errors }), { headers: { ...cors, 'Content-Type': 'application/json' } });
