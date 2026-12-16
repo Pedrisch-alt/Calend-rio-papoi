@@ -11,6 +11,7 @@ const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=nu
 const toEntry=r=>({id:r.id,day:r.day,time:Number(r.time),period:r.period,dur:r.dur||0,rating:r.rating||0,moods:r.moods||[],note:r.note||'',by:r.created_by});
 const toRow=e=>({id:e.id,day:e.day,time:e.time,period:e.period,dur:e.dur||null,rating:e.rating||null,moods:e.moods||[],note:e.note||null});
 const nameOf=id=>names[id]||'—';
+window.authorOf=e=>e.by?{name:names[e.by]||'—',mine:!!me&&e.by===me.id}:null;
 function status(t){const s=$('st');if(s)s.textContent=t}
 function toast(m){let t=document.getElementById('cl-toast');if(!t){t=el('div');t.id='cl-toast';t.style.cssText='position:fixed;left:10px;right:10px;bottom:80px;z-index:99;background:#b3261e;color:#fff;border-radius:12px;padding:10px 14px;font-size:13px;word-break:break-word';document.body.appendChild(t)}t.textContent=m;t.style.display='';clearTimeout(t._h);t._h=setTimeout(()=>t.style.display='none',9000)}
 
