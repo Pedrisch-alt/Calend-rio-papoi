@@ -69,7 +69,7 @@ async function start(session){
   backend={
     add:e=>{entries.push(e);render();sb.from('papois').insert(toRow(e)).then(r=>{if(r.error){toast('Erro ao salvar: '+r.error.message)}})},
     upd:e=>{entries=entries.map(x=>x.id===e.id?e:x);render();sb.from('papois').update(toRow(e)).eq('id',e.id).then(r=>{if(r.error)toast('Erro ao salvar: '+r.error.message)})},
-    del:id=>{entries=entries.filter(x=>x.id!==id);render();sb.from('papois').delete().eq('id',id)}
+    del:id=>{entries=entries.filter(x=>x.id!==id);render();sb.from('papois').delete().eq('id',id).then(r=>{if(r.error)toast('Erro ao apagar: '+r.error.message)})}
   };
   // envia registros antigos guardados só neste aparelho (uma vez)
   try{const old=lsLoad();if(old.length){await sb.from('papois').upsert(old.map(toRow));localStorage.removeItem(LS)}}catch(_){}
