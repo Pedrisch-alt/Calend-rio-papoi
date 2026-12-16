@@ -1,0 +1,26 @@
+{
+  "name": "papoi",
+  "version": "1.0.0",
+  "main": "index.ts",
+  "dependencies": {
+    "@expo/metro-runtime": "^58.0.19",
+    "expo": "~58.1.3",
+    "expo-status-bar": "~58.0.6",
+    "react": "19.3.0",
+    "react-dom": "^19.3.0",
+    "react-native": "0.88.2",
+    "react-native-web": "^0.22.0",
+    "react-native-webview": "latest"
+  },
+  "devDependencies": {
+    "@types/react": "~19.3.0",
+    "typescript": "~6.0.3"
+  },
+  "scripts": {
+    "prebuild:html": "node scripts/build-html.js",
+    "build:html": "node scripts/build-html.js",
+    "start": "node scripts/build-html.js && expo start",
+    "apk": "node scripts/build-html.js && eas build -p android --profile preview"
+  },
+  "private": true
+}
