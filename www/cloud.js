@@ -12,6 +12,7 @@ const toEntry=r=>({id:r.id,day:r.day,time:Number(r.time),period:r.period,dur:r.d
 const toRow=e=>({id:e.id,day:e.day,time:e.time,period:e.period,dur:e.dur||null,rating:e.rating||null,moods:e.moods||[],note:e.note||null});
 const nameOf=id=>names[id]||'—';
 function status(t){const s=$('st');if(s)s.textContent=t}
+function toast(m){let t=document.getElementById('cl-toast');if(!t){t=el('div');t.id='cl-toast';t.style.cssText='position:fixed;left:10px;right:10px;bottom:80px;z-index:99;background:#b3261e;color:#fff;border-radius:12px;padding:10px 14px;font-size:13px;word-break:break-word';document.body.appendChild(t)}t.textContent=m;t.style.display='';clearTimeout(t._h);t._h=setTimeout(()=>t.style.display='none',9000)}
 
 /* ---- tela de login ---- */
 const ov=el('div');ov.style.cssText='position:fixed;inset:0;z-index:50;background:var(--bg,#fff);display:none;align-items:center;justify-content:center;padding:24px';
@@ -46,7 +47,7 @@ async function loadAll(){
     sb.from('papois').select('*').order('time'),
     sb.from('comments').select('*').order('created_at'),
     sb.from('profiles').select('*')]);
-  if(p.error){status('erro ao carregar');return}
+  if(p.error){toast('Erro ao carregar: '+p.error.message);return}
   entries=p.data.map(toEntry);
   names={};(pr.data||[]).forEach(x=>names[x.id]=x.name);
   comments={};(c.data||[]).forEach(x=>(comments[x.papoi_id]=comments[x.papoi_id]||[]).push(x));
@@ -54,14 +55,20 @@ async function loadAll(){
 }
 async function start(session){
   me=session.user;ov.style.display='none';out.style.display='';
-  const {data:prof}=await sb.from('profiles').select('name').eq('id',me.id).maybeSingle();
-  if(!prof||!prof.name||prof.name==='Eu'){
-    const nm=await askName(me.email.split('@')[0]);
-    await sb.from('profiles').upsert({id:me.id,name:nm});
+  const NK='papoi:name:'+me.id;
+  const pr=await sb.from('profiles').select('name').eq('id',me.id).maybeSingle();
+  if(pr.error)toast('Erro ao ler perfil: '+pr.error.message);
+  let nm=pr.data&&pr.data.name&&pr.data.name!=='Eu'?pr.data.name:null;
+  if(!nm&&pr.error){try{nm=localStorage.getItem(NK)}catch(_){}}
+  if(!nm&&!pr.error){
+    nm=await askName(me.email.split('@')[0]);
+    const up=await sb.from('profiles').upsert({id:me.id,name:nm});
+    if(up.error)toast('Erro ao salvar nome: '+up.error.message);
   }
+  if(nm){try{localStorage.setItem(NK,nm)}catch(_){}}
   backend={
-    add:e=>{entries.push(e);render();sb.from('papois').insert(toRow(e)).then(r=>{if(r.error){status('erro ao salvar')}})},
-    upd:e=>{entries=entries.map(x=>x.id===e.id?e:x);render();sb.from('papois').update(toRow(e)).eq('id',e.id).then(r=>{if(r.error)status('erro ao salvar')})},
+    add:e=>{entries.push(e);render();sb.from('papois').insert(toRow(e)).then(r=>{if(r.error){toast('Erro ao salvar: '+r.error.message)}})},
+    upd:e=>{entries=entries.map(x=>x.id===e.id?e:x);render();sb.from('papois').update(toRow(e)).eq('id',e.id).then(r=>{if(r.error)toast('Erro ao salvar: '+r.error.message)})},
     del:id=>{entries=entries.filter(x=>x.id!==id);render();sb.from('papois').delete().eq('id',id)}
   };
   // envia registros antigos guardados só neste aparelho (uma vez)
@@ -98,7 +105,7 @@ editor=function(e){
   b.onclick=async()=>{
     const t=ta.value.trim();if(!t)return;b.disabled=true;
     const r=await sb.from('comments').insert({papoi_id:e.id,body:t});
-    b.disabled=false;if(r.error){status('erro ao comentar');return}
+    b.disabled=false;if(r.error){toast('Erro ao comentar: '+r.error.message);return}
     ta.value='';loadAll();
   };
   box.append(ta,b);
