@@ -92,13 +92,15 @@ addEventListener('papoi-token',saveToken);
 async function notify(kind){
   const r=await sb.functions.invoke('notify',{body:{kind}});
   if(r.error){toast('Erro ao notificar: '+(r.error.message||r.error));return null}
+  if(r.data&&r.data.error)toast('Erro ao notificar: '+r.data.error);
+  else if(r.data&&r.data.errors&&r.data.errors.length)toast('Notificação não enviada: '+r.data.errors.join(' | '));
   return r.data;
 }
 const callBtn=q('#call');
 if(callBtn){
   callBtn.onclick=async()=>{
     callBtn.disabled=true;const d=await notify('call');callBtn.disabled=false;
-    const f=$('flash');f.textContent=d&&d.sent?'Chamado enviado! 💌':(d?'Chamado enviado, mas o outro ainda não ativou as notificações':'');
+    const f=$('flash');f.textContent=d&&d.sent?'Chamado enviado! 💌':(d?'Não consegui enviar (veja o aviso vermelho)':'');
     f.classList.add('on');setTimeout(()=>f.classList.remove('on'),3500);
   };
 }

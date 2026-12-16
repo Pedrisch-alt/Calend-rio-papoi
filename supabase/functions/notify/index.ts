@@ -52,11 +52,12 @@ Deno.serve(async (req) => {
       : { title: 'Papoi registrado! 💞', body: `${nome} registrou um papoi.` };
 
     const { data: toks } = await admin.from('push_tokens').select('token').neq('user_id', me);
-    if (!toks?.length) return new Response(JSON.stringify({ sent: 0 }), { headers: cors });
+    if (!toks?.length) return new Response(JSON.stringify({ sent: 0, errors: ['o outro usuário ainda não registrou o celular'] }), { headers: { ...cors, 'Content-Type': 'application/json' } });
 
     const sa = JSON.parse(Deno.env.get('FIREBASE_SERVICE_ACCOUNT')!);
     const access = await fcmAccessToken(sa);
     let sent = 0;
+    const errors: string[] = [];
     for (const { token } of toks) {
       const r = await fetch(`https://fcm.googleapis.com/v1/projects/${sa.project_id}/messages:send`, {
         method: 'POST',
@@ -64,10 +65,13 @@ Deno.serve(async (req) => {
         body: JSON.stringify({ message: { token, notification: msg, android: { priority: 'HIGH', notification: { channel_id: 'default' } } } }),
       });
       if (r.ok) sent++;
-      else if (r.status === 404) await admin.from('push_tokens').delete().eq('token', token);
+      else {
+        errors.push(`FCM ${r.status}: ${(await r.text()).slice(0, 300)}`);
+        if (r.status === 404) await admin.from('push_tokens').delete().eq('token', token);
+      }
     }
-    return new Response(JSON.stringify({ sent }), { headers: { ...cors, 'Content-Type': 'application/json' } });
+    return new Response(JSON.stringify({ sent, errors }), { headers: { ...cors, 'Content-Type': 'application/json' } });
   } catch (e) {
-    return new Response(JSON.stringify({ error: String(e) }), { status: 500, headers: cors });
+    return new Response(JSON.stringify({ error: String(e) }), { status: 200, headers: { ...cors, 'Content-Type': 'application/json' } });
   }
 });
