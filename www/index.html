@@ -73,6 +73,45 @@ nav button{flex:1;border:0;background:none;border-radius:16px;padding:8px 0 6px;
 nav button.on{background:var(--soft);color:var(--p)}
 nav button.soon{opacity:.75;cursor:default}
 .badge{position:absolute;top:-6px;right:4px;background:#FFC93C;color:#3a2a00;font-size:9px;font-weight:800;border-radius:8px;padding:2px 6px;letter-spacing:.03em}
+
+#v-film h1{margin:6px 0 0;font-size:34px;font-weight:800;letter-spacing:-.02em}
+#v-film .sub{margin:2px 0 14px;color:var(--muted);font-size:15px}
+.fseg{display:flex;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:5px;gap:2px;margin-bottom:14px}
+.fseg button{flex:1;border:0;background:none;border-radius:14px;padding:11px 0;font:inherit;font-weight:700;font-size:15px;color:var(--muted);display:flex;align-items:center;justify-content:center;gap:8px;cursor:pointer}
+.fseg button.on{background:var(--p);color:#fff}
+.fseg svg,.fico svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.addrow{display:flex;gap:10px;margin-bottom:12px}
+.addrow input{flex:1;min-width:0;border:1px solid var(--line);border-radius:16px;padding:14px;font:inherit;font-size:16px;background:var(--inp);color:var(--text)}
+.addrow button{border:0;border-radius:16px;background:var(--text);color:var(--bg);padding:0 16px;font:inherit;font-weight:800;font-size:15px;cursor:pointer;display:flex;align-items:center;gap:6px}
+.pills{display:flex;gap:8px;margin-bottom:12px;flex-wrap:wrap}
+.pill{border:1px solid var(--line);background:var(--card);color:var(--text);border-radius:20px;padding:9px 15px;font:inherit;font-weight:700;font-size:14px;cursor:pointer}
+.pill.on{background:var(--text);color:var(--bg);border-color:var(--text)}
+.mv{display:flex;align-items:center;gap:12px;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:10px 12px;margin-bottom:8px}
+.mv .tile{width:44px;height:58px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:22px;font-weight:800;flex:none}
+.mv .tt{flex:1;min-width:0}.mv .tt b{display:block;font-size:16px;overflow-wrap:anywhere}
+.mv.w .tt b{text-decoration:line-through;color:var(--muted)}
+.tag{display:inline-block;margin-top:4px;border-radius:12px;padding:3px 10px;font-size:12px;font-weight:700;background:var(--soft);color:var(--p)}
+.tag.me{background:var(--line);color:var(--muted)}
+.mv .ck{width:42px;height:42px;border-radius:12px;border:1px solid var(--line);background:none;color:var(--muted);cursor:pointer;display:flex;align-items:center;justify-content:center;flex:none;padding:0}
+.mv.w .ck{background:var(--ok);border-color:var(--ok);color:#fff}
+.mv .ck svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round}
+.mv .dx{border:0;background:none;color:var(--muted);font-size:16px;cursor:pointer;padding:4px}
+.empty{text-align:center;color:var(--muted);padding:24px 0}
+.draw{position:relative;background:var(--card);border:1px solid var(--line);border-radius:28px;padding:44px 16px 26px;text-align:center;min-height:300px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px}
+.draw .bub{position:absolute;top:14px;right:14px;display:flex;align-items:center;gap:6px}
+.draw .bub span{border:2px solid var(--text);border-radius:16px;padding:4px 12px;font-weight:800;font-size:14px;box-shadow:2px 2px 0 var(--text)}
+.draw .bub img{width:42px;height:42px;border-radius:50%;border:2px solid #F2C230;object-fit:cover}
+.draw .eyebrow{font-size:13px;font-weight:800;letter-spacing:.1em;color:var(--muted)}
+.draw .poster{width:116px;height:160px;border-radius:20px;display:flex;align-items:center;justify-content:center;font-size:64px;font-weight:800;box-shadow:0 8px 20px var(--shadow);margin:8px 0}
+.draw h2{margin:0;font-size:26px;font-weight:800;overflow-wrap:anywhere}
+.draw.spin .poster{animation:spn .15s linear infinite}
+@keyframes spn{50%{transform:scale(.94) rotate(-3deg)}}
+.lab2{font-size:13px;font-weight:800;letter-spacing:.08em;color:var(--muted);margin:16px 0 8px}
+.dbtns{display:flex;gap:10px;margin-top:6px}
+.dbtns button{flex:1;border-radius:18px;padding:16px 8px;font:inherit;font-weight:800;font-size:16px;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px}
+.dbtns .a{border:0;background:var(--p);color:#fff;box-shadow:0 8px 20px var(--shadow)}
+.dbtns .b{border:2px solid var(--text);background:var(--card);color:var(--text)}
+.dbtns button:disabled{opacity:.45}
 #ov{position:fixed;inset:0;background:rgba(0,0,0,.4);display:none;align-items:flex-end;z-index:5}
 #ov.on{display:flex}
 #sheet{background:var(--card);width:100%;border-radius:26px 26px 0 0;padding:22px 20px calc(24px + env(safe-area-inset-bottom));max-height:90%;overflow-y:auto}
@@ -147,11 +186,27 @@ nav button.soon{opacity:.75;cursor:default}
    <div class="card"><b id="c-f">0</b><span>faltam nesta semana</span></div>
   </div>
  </section>
+ <section id="v-film" class="view">
+  <h1>Filmes</h1>
+  <p class="sub" id="f-sub"></p>
+  <div class="fseg"><button id="fs-l" class="on"></button><button id="fs-d"></button></div>
+  <div id="f-list">
+   <form class="addrow" id="f-form"><input id="f-in" maxlength="60" placeholder="Nome do filme…" autocomplete="off"><button id="f-add"></button></form>
+   <div class="pills" id="f-pills"></div>
+   <div id="f-items"></div>
+  </div>
+  <div id="f-draw" style="display:none">
+   <div class="draw" id="f-card"></div>
+   <div class="lab2">SORTEAR ENTRE</div>
+   <div class="pills" id="d-pills"></div>
+   <div class="dbtns"><button class="a" id="d-go"></button><button class="b" id="d-ok">Vamos ver esse</button></div>
+  </div>
+ </section>
 </main>
 <nav>
  <button id="t-reg" class="on"></button>
  <button id="t-cal"></button>
- <button class="soon" id="t-film" aria-disabled="true"></button>
+ <button id="t-film"></button>
  <button class="soon" id="t-date" aria-disabled="true"></button>
 </nav>
 </div>
@@ -171,6 +226,11 @@ const IC={
  heart:'<svg viewBox="0 0 24 24"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 0 0-7.8 7.8l1 1.1L12 21l7.8-7.5 1-1.1a5.5 5.5 0 0 0 0-7.8z"/></svg>',
  cal:'<svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="3"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>',
  film:'<svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M7 3v18M17 3v18M3 8h4M3 12h4M3 16h4M17 8h4M17 12h4M17 16h4"/></svg>',
+ list:'<svg viewBox="0 0 24 24"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg>',
+ dice:'<svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="4"/><path d="M8 8h.01M16 8h.01M8 16h.01M16 16h.01M12 12h.01"/></svg>',
+ plus:'<svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>',
+ chk:'<svg viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></svg>',
+ redo:'<svg viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-3-6.7L21 8M21 3v5h-5"/></svg>',
  glass:'<svg viewBox="0 0 24 24"><path d="M8 22h8M12 15v7M5 3h14l-7 12z"/></svg>',
  zap:'<svg viewBox="0 0 24 24"><path d="M13 2 3 14h9l-1 8 10-12h-9z"/></svg>',
  moon:'<svg viewBox="0 0 24 24"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>',
@@ -197,7 +257,7 @@ const fmtDur=m=>m>=60?Math.floor(m/60)+'h'+(m%60?pad(m%60):''):m+' min';
 
 /* ícones fixos */
 $('t-reg').innerHTML=IC.heart+'Papoi';$('t-cal').innerHTML=IC.cal+'Calendário';
-$('t-film').innerHTML='<span class="badge">EM BREVE</span>'+IC.film+'Filmes';
+$('t-film').innerHTML=IC.film+'Filmes';
 $('t-date').innerHTML='<span class="badge">EM BREVE</span>'+IC.glass+'Dates';
 $('prev').innerHTML=IC.left;$('next').innerHTML=IC.right;
 $('call').innerHTML=IC.heart+'Chamar pro papoi';
@@ -380,12 +440,83 @@ $('prev').onclick=()=>{const x=new Date(cur.y,cur.m-1,1);cur={y:x.getFullYear(),
 $('next').onclick=()=>{const x=new Date(cur.y,cur.m+1,1);cur={y:x.getFullYear(),m:x.getMonth()};render()};
 $('mt').onclick=()=>{const n=new Date();cur={y:n.getFullYear(),m:n.getMonth()};render()};
 $('wd').innerHTML=['D','S','T','Q','Q','S','S'].map(x=>'<div class="wd">'+x+'</div>').join('');
-function tab(t){
-  $('v-reg').classList.toggle('on',t==='reg');$('v-cal').classList.toggle('on',t==='cal');
-  $('t-reg').classList.toggle('on',t==='reg');$('t-cal').classList.toggle('on',t==='cal');
-  if(t==='cal')render();
+
+/* ---- filmes ---- */
+const MVLS='papoi:movies';
+let movies=[],mvFilter='all',mvDraw='all',mvPick=null,mvView='l';
+try{movies=JSON.parse(localStorage.getItem(MVLS)||'[]')}catch(_){}
+let mvBackend={
+  add:m=>{movies.push(m);try{localStorage.setItem(MVLS,JSON.stringify(movies))}catch(_){}renderMovies()},
+  upd:m=>{movies=movies.map(x=>x.id===m.id?m:x);try{localStorage.setItem(MVLS,JSON.stringify(movies))}catch(_){}renderMovies()},
+  del:id=>{movies=movies.filter(x=>x.id!==id);try{localStorage.setItem(MVLS,JSON.stringify(movies))}catch(_){}renderMovies()}
+};
+const mvMine=m=>!m.by||!window.__me||m.by===window.__me;
+const TILES=[['#FCE4EA','#9A2748'],['#FFF3CC','#7A5B00'],['#E3EEFC','#1F4E99'],['#E2F3E8','#1E7A44'],['#EDE6FB','#5B3FB0'],['#FFE8D9','#A5481B']];
+const tileOf=t=>TILES[[...t].reduce((a,c)=>a+c.charCodeAt(0),0)%TILES.length];
+const letter=t=>(t.trim().charAt(0)||'?').toUpperCase();
+function mvToggleView(v){
+  mvView=v;$('f-list').style.display=v==='l'?'':'none';$('f-draw').style.display=v==='d'?'':'none';
+  $('fs-l').classList.toggle('on',v==='l');$('fs-d').classList.toggle('on',v==='d');
+  $('f-sub').textContent=v==='l'?'A lista do que vocês querem assistir juntos':'Sem briga: deixa a sorte escolher';
+  renderMovies();
 }
-$('t-reg').onclick=()=>tab('reg');$('t-cal').onclick=()=>tab('cal');
+function pills(box,items,cur,fn){
+  box.innerHTML='';
+  items.forEach(([k,l])=>{const b=document.createElement('button');b.type='button';b.className='pill'+(cur===k?' on':'');b.textContent=l;b.onclick=()=>fn(k);box.appendChild(b)});
+}
+function renderMovies(){
+  if(!$('f-items'))return;
+  const todo=movies.filter(m=>!m.watched),done=movies.filter(m=>m.watched);
+  if(mvView==='l'){
+    pills($('f-pills'),[['all','Todos ('+movies.length+')'],['todo','Pra ver ('+todo.length+')'],['done','Já vimos ('+done.length+')']],mvFilter,k=>{mvFilter=k;renderMovies()});
+    const list=(mvFilter==='todo'?todo:mvFilter==='done'?done:movies.slice()).sort((a,b)=>(a.watched-b.watched)||(a.at-b.at));
+    const box=$('f-items');box.innerHTML='';
+    if(!list.length)box.innerHTML='<div class="empty">Nenhum filme aqui ainda 🍿</div>';
+    list.forEach(m=>{
+      const [bg,fg]=tileOf(m.title),mine=mvMine(m);
+      const r=document.createElement('div');r.className='mv'+(m.watched?' w':'');
+      r.innerHTML='<div class="tile" style="background:'+bg+';color:'+fg+'"></div><div class="tt"><b></b><span class="tag'+(mine?' me':'')+'">'+(mine?'Sugestão sua':'Sugestão do amor')+'</span>'+(m.watched?' <small style="color:var(--muted)">· já assistimos</small>':'')+'</div><button class="ck" aria-label="Marcar como visto">'+IC.chk+'</button><button class="dx" aria-label="Remover">✕</button>';
+      r.querySelector('.tile').textContent=letter(m.title);r.querySelector('b').textContent=m.title;
+      r.querySelector('.ck').onclick=()=>mvBackend.upd({...m,watched:!m.watched});
+      r.querySelector('.dx').onclick=()=>{if(confirm('Remover "'+m.title+'" da lista?'))mvBackend.del(m.id)};
+      box.appendChild(r);
+    });
+  }else{
+    const mine=todo.filter(mvMine),love=todo.filter(m=>!mvMine(m));
+    pills($('d-pills'),[['all','Todos ('+todo.length+')'],['mine','Meus ('+mine.length+')'],['love','Do amor ('+love.length+')']],mvDraw,k=>{mvDraw=k;renderMovies()});
+    const c=$('f-card');
+    if(mvPick&&!movies.find(m=>m.id===mvPick.id&&!m.watched))mvPick=null;
+    if(!mvPick){c.innerHTML='<div class="bub"><span>Papoi!</span><img alt="" src="'+MN+'"></div><div class="eyebrow">NADA SORTEADO</div><h2>Toque em Sortear</h2>'}
+    else{const [bg,fg]=tileOf(mvPick.title),mn=mvMine(mvPick);
+      c.innerHTML='<div class="bub"><span>Papoi!</span><img alt="" src="'+MN+'"></div><div class="eyebrow">HOJE VOCÊS VÃO VER</div><div class="poster" style="background:'+bg+';color:'+fg+'"></div><h2></h2><span class="tag'+(mn?' me':'')+'">'+(mn?'Sugestão sua':'Sugestão do amor')+'</span>';
+      c.querySelector('.poster').textContent=letter(mvPick.title);c.querySelector('h2').textContent=mvPick.title}
+    $('d-ok').disabled=!mvPick;$('d-go').disabled=!todo.length;
+    $('d-go').innerHTML=IC.redo+(mvPick?'Sortear de novo':'Sortear');
+  }
+}
+function mvAddTitle(t){
+  t=t.trim();if(!t)return;
+  mvBackend.add({id:Date.now()+'-'+Math.random().toString(36).slice(2,7),title:t,watched:false,at:Date.now(),by:window.__me||null});
+}
+$('fs-l').innerHTML=IC.list+'Sugestões';$('fs-d').innerHTML=IC.dice+'Sortear filme';
+$('f-add').innerHTML=IC.plus+'Adicionar';
+$('fs-l').onclick=()=>mvToggleView('l');$('fs-d').onclick=()=>mvToggleView('d');
+$('f-form').onsubmit=e=>{e.preventDefault();mvAddTitle($('f-in').value);$('f-in').value=''};
+$('d-go').onclick=()=>{
+  const todo=movies.filter(m=>!m.watched&&(mvDraw==='all'||(mvDraw==='mine'?mvMine(m):!mvMine(m))));
+  if(!todo.length){mvPick=null;$('f-card').innerHTML='<div class="eyebrow">NADA PRA SORTEAR</div><h2>Adicione filmes 🍿</h2>';return}
+  const c=$('f-card');c.classList.add('spin');
+  setTimeout(()=>{c.classList.remove('spin');const pool=todo.length>1&&mvPick?todo.filter(m=>m.id!==mvPick.id):todo;mvPick=pool[Math.floor(Math.random()*pool.length)];renderMovies()},450);
+};
+$('d-ok').onclick=()=>{if(mvPick){mvBackend.upd({...mvPick,watched:true});mvPick=null;mvToggleView('l')}};
+mvToggleView('l');
+
+function tab(t){
+  $('v-reg').classList.toggle('on',t==='reg');$('v-cal').classList.toggle('on',t==='cal');$('v-film').classList.toggle('on',t==='film');
+  $('t-reg').classList.toggle('on',t==='reg');$('t-cal').classList.toggle('on',t==='cal');$('t-film').classList.toggle('on',t==='film');
+  if(t==='cal')render();if(t==='film')renderMovies();
+}
+$('t-reg').onclick=()=>tab('reg');$('t-cal').onclick=()=>tab('cal');$('t-film').onclick=()=>tab('film');
 render();
 </script>
 <script src="supabase.js"></script>

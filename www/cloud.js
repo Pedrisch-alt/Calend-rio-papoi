@@ -121,12 +121,15 @@ async function loadAll(){
     sb.from('profiles').select('*')]);
   if(p.error){toast('Erro ao carregar: '+p.error.message);return}
   entries=p.data.map(toEntry);
+  const mv=await sb.from('movies').select('*').order('created_at');
+  if(mv.error){if(!window.__mvw){window.__mvw=1;toast('Filmes: falta rodar o filmes.sql no Supabase ('+mv.error.message+')')}}
+  else{movies=mv.data.map(r=>({id:r.id,title:r.title,watched:!!r.watched,at:new Date(r.created_at).getTime(),by:r.created_by}));if(typeof renderMovies==='function')renderMovies()}
   names={};avatars={};colors={};(pr.data||[]).forEach(x=>{names[x.id]=x.name;if(x.avatar)avatars[x.id]=x.avatar;if(x.color)colors[x.id]=x.color});refreshProfileBtn();
   comments={};(c.data||[]).forEach(x=>(comments[x.papoi_id]=comments[x.papoi_id]||[]).push(x));
   render();
 }
 async function start(session){
-  me=session.user;ov.style.display='none';if(callBtn)callBtn.style.display='flex';
+  me=session.user;window.__me=me.id;ov.style.display='none';if(callBtn)callBtn.style.display='flex';
   const NK='papoi:name:'+me.id;
   const pr=await sb.from('profiles').select('name').eq('id',me.id).maybeSingle();
   if(pr.error)toast('Erro ao ler perfil: '+pr.error.message);
@@ -145,13 +148,19 @@ async function start(session){
   };
   // envia registros antigos guardados só neste aparelho (uma vez)
   try{const old=lsLoad();if(old.length){await sb.from('papois').upsert(old.map(toRow));localStorage.removeItem(LS)}}catch(_){}
+  const mrow=m=>({id:m.id,title:m.title,watched:!!m.watched});
+  mvBackend={
+    add:m=>{movies.push(m);renderMovies();sb.from('movies').insert(mrow(m)).then(r=>{if(r.error)toast('Erro ao salvar filme: '+r.error.message)})},
+    upd:m=>{movies=movies.map(x=>x.id===m.id?m:x);renderMovies();sb.from('movies').update({watched:!!m.watched,title:m.title}).eq('id',m.id).then(r=>{if(r.error)toast('Erro ao salvar filme: '+r.error.message)})},
+    del:id=>{movies=movies.filter(x=>x.id!==id);renderMovies();sb.from('movies').delete().eq('id',id).then(r=>{if(r.error)toast('Erro ao apagar filme: '+r.error.message)})}
+  };
   saveToken();
   await loadAll();status('sincronizado ☁️');
   if(channel)sb.removeChannel(channel);
   channel=sb.channel('papoi').on('postgres_changes',{event:'*',schema:'public'},()=>loadAll()).subscribe();
 }
 function stop(){
-  me=null;entries=[];render();if(callBtn)callBtn.style.display='none';const h=$('hname');if(h)h.textContent='Papoi';pb.textContent='Foto';const st=$('st');if(st)st.textContent='';ov.style.display='flex';
+  me=null;window.__me=null;entries=[];movies=[];renderMovies();render();if(callBtn)callBtn.style.display='none';const h=$('hname');if(h)h.textContent='Papoi';pb.textContent='Foto';const st=$('st');if(st)st.textContent='';ov.style.display='flex';
   if(channel){sb.removeChannel(channel);channel=null}
 }
 sb.auth.onAuthStateChange((ev,session)=>{if(session)start(session);else stop()});
