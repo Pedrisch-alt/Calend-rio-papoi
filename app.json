@@ -1,6 +1,6 @@
 {
   "expo": {
-    "name": "Calendário de Papoi",
+    "name": "Calend\u00e1rio de Papoi",
     "slug": "papoi",
     "version": "1.0.0",
     "orientation": "portrait",
@@ -13,7 +13,11 @@
         "backgroundColor": "#FFFFFF",
         "foregroundImage": "./assets/android-icon-foreground.png",
         "backgroundImage": "./assets/android-icon-background.png"
-      }
-    }
+      },
+      "googleServicesFile": "./google-services.json"
+    },
+    "plugins": [
+      "expo-notifications"
+    ]
   }
 }

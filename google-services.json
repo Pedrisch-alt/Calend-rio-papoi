@@ -1,0 +1,19 @@
+{
+  "project_info": {
+    "project_number": "235181686597",
+    "project_id": "papoi-4a294",
+    "storage_bucket": "papoi-4a294.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:235181686597:android:acc1010158fd512f92882c",
+        "android_client_info": { "package_name": "com.papoi.calendario" }
+      },
+      "oauth_client": [],
+      "api_key": [ { "current_key": "AIzaSyBYJALbSgYGuErcJhaD7l4ui4KmwZvwOqM" } ],
+      "services": { "appinvite_service": { "other_platform_oauth_client": [] } }
+    }
+  ],
+  "configuration_version": "1"
+}

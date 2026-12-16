@@ -1,0 +1,73 @@
+// Edge Function "notify": envia push (FCM) para o OUTRO usuário do casal.
+// Segredo necessário: FIREBASE_SERVICE_ACCOUNT (JSON da conta de serviço do Firebase).
+import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
+
+const cors = {
+  'Access-Control-Allow-Origin': '*',
+  'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
+};
+
+const b64 = (b: ArrayBuffer | string) => {
+  const bytes = typeof b === 'string' ? new TextEncoder().encode(b) : new Uint8Array(b);
+  let s = ''; bytes.forEach((x) => (s += String.fromCharCode(x)));
+  return btoa(s).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+};
+
+async function fcmAccessToken(sa: any): Promise<string> {
+  const now = Math.floor(Date.now() / 1000);
+  const head = b64(JSON.stringify({ alg: 'RS256', typ: 'JWT' }));
+  const claim = b64(JSON.stringify({
+    iss: sa.client_email, scope: 'https://www.googleapis.com/auth/firebase.messaging',
+    aud: 'https://oauth2.googleapis.com/token', iat: now, exp: now + 3600,
+  }));
+  const pem = sa.private_key.replace(/-----[^-]+-----/g, '').replace(/\s+/g, '');
+  const der = Uint8Array.from(atob(pem), (c) => c.charCodeAt(0));
+  const key = await crypto.subtle.importKey('pkcs8', der, { name: 'RSASSA-PKCS1-v1_5', hash: 'SHA-256' }, false, ['sign']);
+  const sig = await crypto.subtle.sign('RSASSA-PKCS1-v1_5', key, new TextEncoder().encode(`${head}.${claim}`));
+  const jwt = `${head}.${claim}.${b64(sig)}`;
+  const r = await fetch('https://oauth2.googleapis.com/token', {
+    method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+    body: new URLSearchParams({ grant_type: 'urn:ietf:params:oauth:grant-type:jwt-bearer', assertion: jwt }),
+  });
+  const j = await r.json();
+  if (!j.access_token) throw new Error('token FCM: ' + JSON.stringify(j));
+  return j.access_token;
+}
+
+Deno.serve(async (req) => {
+  if (req.method === 'OPTIONS') return new Response('ok', { headers: cors });
+  try {
+    const url = Deno.env.get('SUPABASE_URL')!;
+    const admin = createClient(url, Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!);
+    const auth = req.headers.get('Authorization') ?? '';
+    const { data: u } = await admin.auth.getUser(auth.replace('Bearer ', ''));
+    if (!u?.user) return new Response(JSON.stringify({ error: 'não autenticado' }), { status: 401, headers: cors });
+    const me = u.user.id;
+    const { kind } = await req.json();
+
+    const { data: prof } = await admin.from('profiles').select('name').eq('id', me).maybeSingle();
+    const nome = prof?.name ?? 'Seu amor';
+    const msg = kind === 'call'
+      ? { title: `${nome} te chamou! 💞`, body: 'Bora pro papoi? 😏' }
+      : { title: 'Papoi registrado! 💞', body: `${nome} registrou um papoi.` };
+
+    const { data: toks } = await admin.from('push_tokens').select('token').neq('user_id', me);
+    if (!toks?.length) return new Response(JSON.stringify({ sent: 0 }), { headers: cors });
+
+    const sa = JSON.parse(Deno.env.get('FIREBASE_SERVICE_ACCOUNT')!);
+    const access = await fcmAccessToken(sa);
+    let sent = 0;
+    for (const { token } of toks) {
+      const r = await fetch(`https://fcm.googleapis.com/v1/projects/${sa.project_id}/messages:send`, {
+        method: 'POST',
+        headers: { Authorization: `Bearer ${access}`, 'Content-Type': 'application/json' },
+        body: JSON.stringify({ message: { token, notification: msg, android: { priority: 'HIGH', notification: { channel_id: 'default' } } } }),
+      });
+      if (r.ok) sent++;
+      else if (r.status === 404) await admin.from('push_tokens').delete().eq('token', token);
+    }
+    return new Response(JSON.stringify({ sent }), { headers: { ...cors, 'Content-Type': 'application/json' } });
+  } catch (e) {
+    return new Response(JSON.stringify({ error: String(e) }), { status: 500, headers: cors });
+  }
+});

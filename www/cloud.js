@@ -37,6 +37,27 @@ function askName(def){
   });
 }
 
+/* ---- notificações ---- */
+async function saveToken(){
+  if(!me||!window.PAPOI_PUSH_TOKEN)return;
+  const r=await sb.from('push_tokens').upsert({token:window.PAPOI_PUSH_TOKEN,user_id:me.id,updated_at:new Date().toISOString()});
+  if(r.error)toast('Erro ao registrar notificações: '+r.error.message);
+}
+addEventListener('papoi-token',saveToken);
+async function notify(kind){
+  const r=await sb.functions.invoke('notify',{body:{kind}});
+  if(r.error){toast('Erro ao notificar: '+(r.error.message||r.error));return null}
+  return r.data;
+}
+const callBtn=q('#call');
+if(callBtn){
+  callBtn.onclick=async()=>{
+    callBtn.disabled=true;const d=await notify('call');callBtn.disabled=false;
+    const f=$('flash');f.textContent=d&&d.sent?'Chamado enviado! 💌':(d?'Chamado enviado, mas o outro ainda não ativou as notificações':'');
+    f.classList.add('on');setTimeout(()=>f.classList.remove('on'),3500);
+  };
+}
+
 /* ---- sair ---- */
 const out=el('button',null,'sair');out.style.cssText='position:fixed;bottom:calc(env(safe-area-inset-bottom) + 70px);right:10px;z-index:3;border:0;background:none;color:var(--muted);font-size:11px;text-decoration:underline;display:none';
 out.onclick=()=>sb.auth.signOut();document.body.appendChild(out);
@@ -54,7 +75,7 @@ async function loadAll(){
   render();
 }
 async function start(session){
-  me=session.user;ov.style.display='none';out.style.display='';
+  me=session.user;ov.style.display='none';out.style.display='';if(callBtn)callBtn.style.display='';
   const NK='papoi:name:'+me.id;
   const pr=await sb.from('profiles').select('name').eq('id',me.id).maybeSingle();
   if(pr.error)toast('Erro ao ler perfil: '+pr.error.message);
@@ -67,18 +88,19 @@ async function start(session){
   }
   if(nm){try{localStorage.setItem(NK,nm)}catch(_){}}
   backend={
-    add:e=>{entries.push(e);render();sb.from('papois').insert(toRow(e)).then(r=>{if(r.error){toast('Erro ao salvar: '+r.error.message)}})},
+    add:e=>{entries.push(e);render();sb.from('papois').insert(toRow(e)).then(r=>{if(r.error){toast('Erro ao salvar: '+r.error.message)}else if(!e.noNotify&&Date.now()-e.time<60000)notify('registered')})},
     upd:e=>{entries=entries.map(x=>x.id===e.id?e:x);render();sb.from('papois').update(toRow(e)).eq('id',e.id).then(r=>{if(r.error)toast('Erro ao salvar: '+r.error.message)})},
     del:id=>{entries=entries.filter(x=>x.id!==id);render();sb.from('papois').delete().eq('id',id).then(r=>{if(r.error)toast('Erro ao apagar: '+r.error.message)})}
   };
   // envia registros antigos guardados só neste aparelho (uma vez)
   try{const old=lsLoad();if(old.length){await sb.from('papois').upsert(old.map(toRow));localStorage.removeItem(LS)}}catch(_){}
+  saveToken();
   await loadAll();status('sincronizado ☁️');
   if(channel)sb.removeChannel(channel);
   channel=sb.channel('papoi').on('postgres_changes',{event:'*',schema:'public'},()=>loadAll()).subscribe();
 }
 function stop(){
-  me=null;entries=[];render();out.style.display='none';ov.style.display='flex';
+  me=null;entries=[];render();out.style.display='none';if(callBtn)callBtn.style.display='none';ov.style.display='flex';
   if(channel){sb.removeChannel(channel);channel=null}
 }
 sb.auth.onAuthStateChange((ev,session)=>{if(session)start(session);else stop()});

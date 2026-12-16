@@ -15,7 +15,7 @@ jobs:
       - uses: actions/setup-java@v4
         with: { distribution: temurin, java-version: 17 }
       - run: npm install --legacy-peer-deps
-      - run: npx expo install react-native-webview -- --legacy-peer-deps
+      - run: npx expo install react-native-webview expo-notifications -- --legacy-peer-deps
       - run: node scripts/build-html.js
       - run: npx expo prebuild --platform android --no-install
       - run: cd android && chmod +x gradlew && ./gradlew assembleRelease --no-daemon
