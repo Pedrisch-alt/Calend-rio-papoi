@@ -14,27 +14,32 @@ const toEntry=r=>({id:r.id,day:r.day,time:Number(r.time),period:r.period,dur:r.d
 const toRow=e=>({id:e.id,day:e.day,time:e.time,period:e.period,dur:e.dur||null,rating:e.rating||null,moods:e.moods||[],note:e.note||null});
 const nameOf=id=>names[id]||'—';
 window.authorOf=e=>e.by?{name:names[e.by]||'—',mine:!!me&&e.by===me.id,color:colorOf(e.by),avatar:avatars[e.by]||null}:null;
-function status(t){const s=$('st');if(s)s.textContent=t}
+function status(t){const s=$('st');if(s)s.textContent=/^sincroniz/.test(t)?'✓ sincronizado':t}
 function toast(m){let t=document.getElementById('cl-toast');if(!t){t=el('div');t.id='cl-toast';t.style.cssText='position:fixed;left:10px;right:10px;bottom:80px;z-index:99;background:#b3261e;color:#fff;border-radius:12px;padding:10px 14px;font-size:13px;word-break:break-word';document.body.appendChild(t)}t.textContent=m;t.style.display='';clearTimeout(t._h);t._h=setTimeout(()=>t.style.display='none',9000)}
 
 /* ---- tela de login ---- */
-const ov=el('div');ov.style.cssText='position:fixed;inset:0;z-index:50;background:var(--bg,#fff);display:none;align-items:center;justify-content:center;padding:24px';
-ov.innerHTML='<form id="lg" style="width:100%;max-width:320px;text-align:center"><h1 style="color:var(--p);margin:0 0 6px">Papoi 💞</h1><p style="color:var(--muted);margin:0 0 22px">Entre com seu e-mail</p>'+
- '<input id="lg-e" type="email" autocomplete="email" placeholder="E-mail" required style="width:100%;padding:13px;border:1px solid var(--soft);border-radius:12px;font:inherit;margin-bottom:10px;background:var(--inp,#fff);color:var(--text)">'+
- '<input id="lg-p" type="password" autocomplete="current-password" placeholder="Senha" required style="width:100%;padding:13px;border:1px solid var(--soft);border-radius:12px;font:inherit;margin-bottom:12px;background:var(--inp,#fff);color:var(--text)">'+
- '<button style="width:100%;border:0;border-radius:14px;background:var(--p);color:#fff;padding:14px;font:800 16px inherit;cursor:pointer">Entrar</button><div id="lg-m" style="color:#d33;margin-top:12px;min-height:20px;font-size:14px"></div></form>';
+const ov=el('div');ov.style.cssText='position:fixed;inset:0;z-index:50;background:var(--bg,#fff);display:none;align-items:center;justify-content:center;padding:24px;overflow:hidden';
+const IN='width:100%;padding:14px;border:1px solid var(--line);border-radius:14px;font:inherit;background:var(--inp,#fff);color:var(--text);box-sizing:border-box';
+ov.innerHTML='<div style="position:absolute;top:-90px;right:-80px;width:240px;height:240px;border-radius:50%;background:var(--soft)"></div><div style="position:absolute;bottom:-100px;left:-90px;width:260px;height:260px;border-radius:50%;background:var(--ylw,#FFF3CC)"></div>'+
+ '<form id="lg" style="position:relative;width:100%;max-width:340px;text-align:center"><img alt="" src="mn.jpg" style="width:120px;height:120px;border-radius:50%;object-fit:cover;box-shadow:0 0 0 7px var(--yel,#FFF0B8),0 10px 26px var(--shadow)"><h1 style="color:var(--p);margin:18px 0 4px;font-size:34px">Papoi</h1><p style="color:var(--muted);margin:0 0 22px">Oiii meu amor, já tá querendo papoi</p>'+
+ '<label style="display:block;text-align:left;font-size:12px;font-weight:800;letter-spacing:.06em;color:var(--muted);margin-bottom:5px">E-MAIL</label><input id="lg-e" type="email" autocomplete="email" placeholder="seu@email.com" required style="'+IN+';margin-bottom:14px">'+
+ '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:5px"><label style="font-size:12px;font-weight:800;letter-spacing:.06em;color:var(--muted)">SENHA</label><a id="lg-f" href="#" style="font-size:12px;color:var(--p);font-weight:700;text-decoration:none">Esqueci a senha</a></div>'+
+ '<div style="position:relative;margin-bottom:16px"><input id="lg-p" type="password" autocomplete="current-password" placeholder="••••••••" required style="'+IN+';padding-right:48px"><button type="button" id="lg-eye" aria-label="Mostrar senha" style="position:absolute;right:6px;top:50%;transform:translateY(-50%);border:0;background:none;font-size:20px;padding:6px 10px;cursor:pointer">👁</button></div>'+
+ '<button style="width:100%;border:0;border-radius:16px;background:var(--p);color:#fff;padding:16px;font-weight:800;font-size:17px;font-family:inherit;cursor:pointer;box-shadow:0 8px 20px var(--shadow)">Entrar →</button><div id="lg-m" style="color:#d33;margin-top:12px;min-height:20px;font-size:14px"></div></form>';
 document.body.appendChild(ov);
+q('#lg-eye').onclick=()=>{const i=q('#lg-p');i.type=i.type==='password'?'text':'password'};
+q('#lg-f').onclick=e=>{e.preventDefault();q('#lg-m').style.color='var(--muted)';q('#lg-m').textContent='Para redefinir a senha, peça pro Rafael (Supabase > Authentication > Users).'};
 q('#lg').onsubmit=async ev=>{
   ev.preventDefault();q('#lg-m').textContent='Entrando…';
   const {error}=await sb.auth.signInWithPassword({email:q('#lg-e').value.trim(),password:q('#lg-p').value});
-  q('#lg-m').textContent=error?'E-mail ou senha incorretos':'';
+  q('#lg-m').style.color='#d33';q('#lg-m').textContent=error?'E-mail ou senha incorretos':'';
 };
 
 
 function askName(def){
   return new Promise(res=>{
     const d=el('div');d.style.cssText='position:fixed;inset:0;z-index:60;background:var(--bg,#fff);display:flex;align-items:center;justify-content:center;padding:24px';
-    d.innerHTML='<form style="width:100%;max-width:320px;text-align:center"><h2 style="color:var(--p);margin:0 0 6px">Como você quer ser chamado(a)?</h2><p style="color:var(--muted);margin:0 0 18px">Esse nome aparece nos seus comentários.</p><input id="nm" required maxlength="20" style="width:100%;padding:13px;border:1px solid var(--soft);border-radius:12px;font:inherit;margin-bottom:12px;background:var(--inp,#fff);color:var(--text)"><button style="width:100%;border:0;border-radius:14px;background:var(--p);color:#fff;padding:14px;font:800 16px inherit;cursor:pointer">Continuar</button></form>';
+    d.innerHTML='<form style="width:100%;max-width:320px;text-align:center"><h2 style="color:var(--p);margin:0 0 6px">Como você quer ser chamado(a)?</h2><p style="color:var(--muted);margin:0 0 18px">Esse nome aparece nos seus comentários.</p><input id="nm" required maxlength="20" style="width:100%;padding:13px;border:1px solid var(--line);border-radius:12px;font:inherit;margin-bottom:12px;background:var(--inp,#fff);color:var(--text)"><button style="width:100%;border:0;border-radius:14px;background:var(--p);color:#fff;padding:14px;font-weight:800;font-size:16px;font-family:inherit;cursor:pointer">Continuar</button></form>';
     document.body.appendChild(d);d.querySelector('#nm').value=def;
     d.querySelector('form').onsubmit=e=>{e.preventDefault();const v=d.querySelector('#nm').value.trim()||def;d.remove();res(v)};
   });
@@ -42,16 +47,14 @@ function askName(def){
 
 
 /* ---- perfil: foto e apelido ---- */
-const pb=el('button');pb.id='pbtn';pb.setAttribute('aria-label','Perfil');
-pb.style.cssText='position:fixed;top:calc(env(safe-area-inset-top) + 8px);left:12px;z-index:4;width:40px;height:40px;border-radius:50%;border:1px solid var(--soft);background:var(--card);font-size:20px;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.1);padding:0;overflow:hidden;display:none';
-document.body.appendChild(pb);
-const stEl=$('st');if(stEl)stEl.style.left='58px';
+const pb=$('pbtn');
 function refreshProfileBtn(){
   if(!me)return;
   pb.innerHTML='';
-  if(avatars[me.id]){const i=document.createElement('img');i.src=avatars[me.id];i.style.cssText='width:100%;height:100%;object-fit:cover';pb.appendChild(i)}
+  if(avatars[me.id]){const i=document.createElement('img');i.src=avatars[me.id];pb.appendChild(i)}
   else pb.textContent=(names[me.id]||'?').trim().charAt(0).toUpperCase()||'👤';
-  pb.style.borderColor=colorOf(me.id);pb.style.borderWidth='2px';
+  pb.style.borderColor=colorOf(me.id);
+  const h=$('hname');if(h)h.textContent=names[me.id]||'Papoi';
 }
 function shrink(file){
   return new Promise((res,rej)=>{
@@ -63,15 +66,18 @@ function shrink(file){
   });
 }
 pb.onclick=()=>{
+  if(!me)return;
   let pic=avatars[me.id]||null;
   const d=el('div');d.style.cssText='position:fixed;inset:0;z-index:70;background:rgba(0,0,0,.45);display:flex;align-items:flex-end';
-  d.innerHTML='<div style="background:var(--card,#fff);width:100%;border-radius:24px 24px 0 0;padding:22px 22px calc(26px + env(safe-area-inset-bottom));text-align:center"><h3 style="margin:0 0 14px">Meu perfil</h3><div id="pf-av" style="width:96px;height:96px;border-radius:50%;margin:0 auto 10px;background:var(--soft);display:flex;align-items:center;justify-content:center;font-size:40px;overflow:hidden"></div><button id="pf-pick" class="chip" style="margin-bottom:14px">📷 Trocar foto</button><input id="pf-file" type="file" accept="image/*" style="display:none"><input id="pf-nm" maxlength="20" placeholder="Apelido" style="width:100%;padding:13px;border:1px solid var(--soft);border-radius:12px;font:inherit;margin-bottom:12px;background:var(--inp,#fff);color:var(--text)"><button id="pf-ok" style="width:100%;border:0;border-radius:14px;background:var(--p);color:#fff;padding:14px;font:800 16px inherit;cursor:pointer">Salvar</button><button id="pf-x" style="margin-top:8px;border:0;background:none;color:var(--muted);font:inherit;cursor:pointer">Cancelar</button></div>';
+  d.innerHTML='<div style="background:var(--card,#fff);width:100%;border-radius:24px 24px 0 0;padding:22px 22px calc(26px + env(safe-area-inset-bottom));text-align:center"><h3 style="margin:0 0 14px">Meu perfil</h3><div id="pf-av" style="width:96px;height:96px;border-radius:50%;margin:0 auto 10px;background:var(--soft);color:var(--p);display:flex;align-items:center;justify-content:center;font-size:40px;overflow:hidden"></div><button id="pf-pick" class="chip" style="margin-bottom:14px">📷 Trocar foto</button><input id="pf-file" type="file" accept="image/*" style="display:none"><input id="pf-nm" maxlength="20" placeholder="Apelido" style="width:100%;padding:13px;border:1px solid var(--line);border-radius:12px;font:inherit;margin-bottom:12px;background:var(--inp,#fff);color:var(--text)"><button id="pf-ok" style="width:100%;border:0;border-radius:14px;background:var(--p);color:#fff;padding:14px;font-weight:800;font-size:16px;font-family:inherit;cursor:pointer">Salvar</button><button id="pf-x" style="margin-top:8px;border:0;background:none;color:var(--muted);font:inherit;cursor:pointer">Cancelar</button><div style="border-top:1px solid var(--line);margin-top:12px;padding-top:12px"><button id="pf-out" style="width:100%;border:1px solid var(--p);border-radius:14px;background:none;color:var(--p);padding:12px;font-weight:800;font-size:15px;font-family:inherit;cursor:pointer">Sair da conta</button></div></div>';
   document.body.appendChild(d);
   const av=d.querySelector('#pf-av'),show=()=>{av.innerHTML='';if(pic){const i=document.createElement('img');i.src=pic;i.style.cssText='width:100%;height:100%;object-fit:cover';av.appendChild(i)}else av.textContent='👤'};
   show();d.querySelector('#pf-nm').value=names[me.id]||'';
   d.querySelector('#pf-pick').onclick=()=>d.querySelector('#pf-file').click();
   d.querySelector('#pf-file').onchange=async e=>{const f=e.target.files[0];if(f){try{pic=await shrink(f);show()}catch(_){toast('Não consegui ler a imagem')}}};
   d.querySelector('#pf-x').onclick=()=>d.remove();
+  d.querySelector('#pf-out').onclick=()=>{d.remove();sb.auth.signOut()};
+  d.onclick=ev=>{if(ev.target===d)d.remove()};
   d.querySelector('#pf-ok').onclick=async()=>{
     const nm=d.querySelector('#pf-nm').value.trim()||names[me.id]||'Eu';
     const row={id:me.id,name:nm,avatar:pic};
@@ -98,16 +104,14 @@ async function notify(kind){
 }
 const callBtn=q('#call');
 if(callBtn){
+  callBtn.addEventListener('pointerdown',()=>{if(typeof playPapoi==='function')playPapoi();window.__pc=Date.now()});
   callBtn.onclick=async()=>{
+    if(Date.now()-(window.__pc||0)>800&&typeof playPapoi==='function')playPapoi();
     callBtn.disabled=true;const d=await notify('call');callBtn.disabled=false;
     const f=$('flash');f.textContent=d&&d.sent?'Chamado enviado! 💌':(d?'Não consegui enviar (veja o aviso vermelho)':'');
     f.classList.add('on');setTimeout(()=>f.classList.remove('on'),3500);
   };
 }
-
-/* ---- sair ---- */
-const out=el('button',null,'sair');out.style.cssText='position:fixed;bottom:calc(env(safe-area-inset-bottom) + 70px);right:10px;z-index:3;border:0;background:none;color:var(--muted);font-size:11px;text-decoration:underline;display:none';
-out.onclick=()=>sb.auth.signOut();document.body.appendChild(out);
 
 /* ---- dados ---- */
 async function loadAll(){
@@ -122,7 +126,7 @@ async function loadAll(){
   render();
 }
 async function start(session){
-  me=session.user;ov.style.display='none';out.style.display='';if(callBtn)callBtn.style.display='';pb.style.display='';
+  me=session.user;ov.style.display='none';if(callBtn)callBtn.style.display='flex';
   const NK='papoi:name:'+me.id;
   const pr=await sb.from('profiles').select('name').eq('id',me.id).maybeSingle();
   if(pr.error)toast('Erro ao ler perfil: '+pr.error.message);
@@ -147,7 +151,7 @@ async function start(session){
   channel=sb.channel('papoi').on('postgres_changes',{event:'*',schema:'public'},()=>loadAll()).subscribe();
 }
 function stop(){
-  me=null;entries=[];render();out.style.display='none';if(callBtn)callBtn.style.display='none';pb.style.display='none';ov.style.display='flex';
+  me=null;entries=[];render();if(callBtn)callBtn.style.display='none';const h=$('hname');if(h)h.textContent='Papoi';pb.textContent='Foto';const st=$('st');if(st)st.textContent='';ov.style.display='flex';
   if(channel){sb.removeChannel(channel);channel=null}
 }
 sb.auth.onAuthStateChange((ev,session)=>{if(session)start(session);else stop()});
