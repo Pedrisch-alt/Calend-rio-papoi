@@ -93,6 +93,7 @@ async function saveToken(){
   if(!me||!window.PAPOI_PUSH_TOKEN)return;
   const r=await sb.from('push_tokens').upsert({token:window.PAPOI_PUSH_TOKEN,user_id:me.id,updated_at:new Date().toISOString()});
   if(r.error)toast('Erro ao registrar notificações: '+r.error.message);
+  else await sb.from('push_tokens').delete().eq('user_id',me.id).neq('token',window.PAPOI_PUSH_TOKEN); // remove instalações antigas
 }
 addEventListener('papoi-token',saveToken);
 async function notify(kind){

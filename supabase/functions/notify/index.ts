@@ -59,6 +59,7 @@ Deno.serve(async (req) => {
     const sa = JSON.parse(Deno.env.get('FIREBASE_SERVICE_ACCOUNT')!);
     const access = await fcmAccessToken(sa);
     let sent = 0;
+    let stale = 0;
     const errors: string[] = [];
     for (const { token } of toks) {
       const r = await fetch(`https://fcm.googleapis.com/v1/projects/${sa.project_id}/messages:send`, {
@@ -68,9 +69,14 @@ Deno.serve(async (req) => {
       });
       if (r.ok) sent++;
       else {
-        errors.push(`FCM ${r.status}: ${(await r.text()).slice(0, 300)}`);
+        const t = await r.text();
+        if (r.status === 404 || /UNREGISTERED|NotRegistered/.test(t)) {
+          stale++;
+          await db.from('push_tokens').delete().eq('token', token); // celular antigo: limpa
+        } else errors.push(`FCM ${r.status}: ${t.slice(0, 300)}`);
       }
     }
+    if (!sent && stale && !errors.length) errors.push('o celular do outro estava desatualizado e foi limpo. Peça para abrir o app atualizado (logada) e tente de novo.');
     return new Response(JSON.stringify({ sent, errors }), { headers: { ...cors, 'Content-Type': 'application/json' } });
   } catch (e) {
     return new Response(JSON.stringify({ error: String(e) }), { status: 200, headers: { ...cors, 'Content-Type': 'application/json' } });
